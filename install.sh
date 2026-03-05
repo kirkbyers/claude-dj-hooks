@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# install.sh — Deploy dj-hook.sh to .claude/hooks/ and register it in .claude/settings.json
+# install.sh — Deploy dj-hook.sh to ~/.claude/hooks/ and register it in ~/.claude/settings.json
 set -euo pipefail
 
 # ---------------------------------------------------------------------------
-# Verify we're running from the project root (hooks/dj-hook.sh must exist)
+# Locate dj-hook.sh relative to this script (works regardless of CWD)
 # ---------------------------------------------------------------------------
-if [[ ! -f "./hooks/dj-hook.sh" ]]; then
-    echo "ERROR: Run this script from the project root:" >&2
-    echo "  cd /path/to/project && bash hooks/install.sh" >&2
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [[ ! -f "$SCRIPT_DIR/dj-hook.sh" ]]; then
+    echo "ERROR: dj-hook.sh not found next to install.sh." >&2
+    echo "  Make sure you cloned the full repository." >&2
     exit 1
 fi
-
-PROJECT_ROOT="$(pwd)"
 
 USER_CLAUDE_DIR="$HOME/.claude"
 HOOKS_DIR="$USER_CLAUDE_DIR/hooks"
@@ -26,7 +26,7 @@ mkdir -p "$HOOKS_DIR"
 # ---------------------------------------------------------------------------
 # Copy the hook script and make it executable
 # ---------------------------------------------------------------------------
-cp "$PROJECT_ROOT/hooks/dj-hook.sh" "$HOOK_SCRIPT"
+cp "$SCRIPT_DIR/dj-hook.sh" "$HOOK_SCRIPT"
 chmod +x "$HOOK_SCRIPT"
 echo "Copied hooks/dj-hook.sh → ~/.claude/hooks/dj-hook.sh"
 

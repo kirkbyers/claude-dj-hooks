@@ -42,6 +42,10 @@ mkdir -p "$CACHE_DIR"
 STATE_FILE="$CACHE_DIR/state-${SESSION_ID}.json"
 LOG_FILE="$CACHE_DIR/dj-${SESSION_ID}.log"
 
+# Redirect all script stderr to the log from this point on so errors
+# (including "command not found" for claude) are always captured.
+exec 2>>"$LOG_FILE"
+
 # ---------------------------------------------------------------------------
 # Cooldown check — exit early if we fired recently
 # ---------------------------------------------------------------------------
@@ -65,7 +69,9 @@ printf '{"last_run":%s}\n' "$NOW" > "$STATE_FILE"
 # ---------------------------------------------------------------------------
 TRANSCRIPT_CONTEXT=""
 if [[ -n "$TRANSCRIPT_PATH" && -f "$TRANSCRIPT_PATH" ]]; then
-    TRANSCRIPT_CONTEXT=$(tail -n 100 "$TRANSCRIPT_PATH" | head -c 4000)
+    # `head -c 4000` exits before tail finishes, causing tail to get SIGPIPE (exit 141).
+    # With pipefail that would kill the script. The subshell drains the rest so tail exits cleanly.
+    TRANSCRIPT_CONTEXT=$(tail -n 100 "$TRANSCRIPT_PATH" | { head -c 4000; cat > /dev/null; })
 fi
 
 # ---------------------------------------------------------------------------
