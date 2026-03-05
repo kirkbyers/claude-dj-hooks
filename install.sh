@@ -3,16 +3,15 @@
 set -euo pipefail
 
 # ---------------------------------------------------------------------------
-# Verify we're running from the project root (hooks/ must be present)
+# Verify we're running from the project root (hooks/dj-hook.sh must exist)
 # ---------------------------------------------------------------------------
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-
-if [[ ! -f "$PROJECT_ROOT/hooks/dj-hook.sh" ]]; then
+if [[ ! -f "./hooks/dj-hook.sh" ]]; then
     echo "ERROR: Run this script from the project root:" >&2
-    echo "  bash hooks/install.sh" >&2
+    echo "  cd /path/to/project && bash hooks/install.sh" >&2
     exit 1
 fi
+
+PROJECT_ROOT="$(pwd)"
 
 USER_CLAUDE_DIR="$HOME/.claude"
 HOOKS_DIR="$USER_CLAUDE_DIR/hooks"
